@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eat With Etor — Order Online</title>
+  <style>
+    :root{
+      --accent:#bb5a2e; /* warm orange */
+      --muted:#f6efe8;
+      --card:#fffaf6;
+      --text:#1f1f1f;
+      --shadow: 0 6px 18px rgba(34,34,34,0.08);
+      --success: #2ecc71;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:linear-gradient(180deg,#fbf7f2 0%, #f6efe8 100%);color:var(--text);-webkit-font-smoothing:antialiased}
+
+    header{background:transparent;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:18px auto}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand img{width:84px;height:84px;border-radius:12px;object-fit:cover;box-shadow:var(--shadow)}
+    .brand h1{font-size:20px;margin:0;letter-spacing:1px}
+    .brand p{margin:0;font-size:12px;color:#6b6b6b}
+
+    nav{display:flex;gap:12px}
+    .nav-btn{background:transparent;border:0;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;color:#333}
+    .nav-btn:hover{background:rgba(0,0,0,0.03)}
+
+    .cart-button{position:relative;background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+    .cart-badge{position:absolute;top:-8px;right:-8px;background:#111;color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 6px;box-shadow:0 4px 10px rgba(0,0,0,0.15)}
+
+    main{max-width:1100px;margin:6px auto;padding:18px}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
+
+    /* HERO */
+    .hero{background:linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));padding:28px;border-radius:16px;display:flex;gap:20px;align-items:center;box-shadow:var(--shadow)}
+    .hero-left h2{margin:0;font-size:28px}
+    .hero-left p{color:#6b6b6b;margin:8px 0 16px}
+    .cta{display:flex;gap:12px}
+    .cta .btn{padding:12px 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06)}
+
+    /* MENU LIST */
+    .menu-list{margin-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;transition:transform .18s ease, box-shadow .18s ease}
+    .card:hover{transform:translateY(-6px)}
+    .thumb{width:110px;height:80px;border-radius:10px;flex-shrink:0;background:#eee;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:130%;height:130%;object-fit:cover;transform:scale(1.05);transition:transform .6s ease}
+    .card:hover .thumb img{transform:scale(1.15)}
+    .meta{flex:1}
+    .meta h4{margin:0 0 6px;font-size:16px}
+    .meta p{margin:0;color:#6b6b6b;font-size:13px}
+    .meta .price{font-weight:800;margin-top:8px}
+    .add{background:transparent;border:0;color:var(--accent);font-weight:800;cursor:pointer}
+
+    /* SIDEBAR - CART */
+    .sidebar{position:relative;padding:18px;border-radius:12px;background:#fff;box-shadow:var(--shadow);height:100%}
+    .cart-items{max-height:420px;overflow:auto;margin-bottom:12px}
+    .cart-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px dashed rgba(0,0,0,0.04);margin-bottom:8px}
+    .cart-row .rname{flex:1}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{width:28px;height:28px;border-radius:6px;border:0;background:#eee;cursor:pointer}
+    .checkout-area{display:flex;flex-direction:column;gap:8px}
+
+    /* responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .menu-list{grid-template-columns:1fr}
+      .hero{flex-direction:column;align-items:flex-start}
+      .brand img{width:64px;height:64px}
+    }
+
+    /* small interactions */
+    .fade-in{animation:fadeIn .45s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none}}
+
+    /* order tracking */
+    .tracker{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .dot{width:12px;height:12px;border-radius:50%;background:#eee}
+    .dot.active{background:var(--accent);box-shadow:0 3px 10px rgba(187,90,46,0.25)}
+    .small{font-size:12px;color:#6b6b6b}
+
+    footer{max-width:1100px;margin:22px auto;text-align:center;color:#888;padding-bottom:40px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo 1.png" alt="Logo">
+      <div>
+        <h1>EAT WITH ETOR</h1>
+        <p>Cool Sips, Hot Snacks — EST 2025</p>
+      </div>
+    </div>
+
+    <nav>
+      <button class="nav-btn" onclick="scrollToSection('menu')">Menu</button>
+      <button class="nav-btn" onclick="scrollToSection('how')">How it works</button>
+      <button class="nav-btn" onclick="scrollToSection('contact')">Contact</button>
+      <button class="cart-button" onclick="scrollToSection('cart')">
+        Cart <span style="margin-left:6px">GH₵</span>
+        <span class="cart-badge" id="cart-badge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero fade-in">
+      <div class="hero-left">
+        <h2>Breakfast & Snacks delivered fast</h2>
+        <p>Order from our menu for delivery or pickup. Fresh, hot and packaged with love.</p>
+        <div class="cta">
+          <button class="btn btn-primary" onclick="scrollToSection('menu')">Order Now</button>
+          <button class="btn btn-ghost" onclick="showOrders()">My Orders</button>
+        </div>
+      </div>
+      <div style="margin-left:auto;max-width:320px">
+        <img src="/mnt/data/f1eecb60-0de5-4dd5-92ba-ecfdfec3708f.jpg" alt="food" style="width:100%;border-radius:12px;object-fit:cover;box-shadow:var(--shadow)"/>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:20px">
+      <section id="menu" class="">
+        <h3>Menu</h3>
+        <div class="menu-list" id="menu-list"></div>
+      </section>
+
+      <aside class="sidebar" id="cart" style="height:fit-content">
+        <h4>Your Cart</h4>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="checkout-area">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong>Total:</strong><strong>GH₵ <span id="total">0</span></strong></div>
+          <button class="btn btn-primary" id="checkoutBtn" onclick="openCheckout()">Proceed to Checkout</button>
+          <button class="btn" style="background:#fff;border:1px solid rgba(0,0,0,0.06)" onclick="clearCart()">Clear Cart</button>
+          <div style="margin-top:8px;font-size:12px;color:#6b6b6b">Free delivery for orders above GH₵150 (configurable)</div>
+        </div>
+      </aside>
+    </div>
+
+    <section id="checkoutModal" style="display:none;margin-top:18px;background:#fff;padding:14px;border-radius:12px;box-shadow:var(--shadow);max-width:780px">
+      <h3>Checkout</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <input id="cust-name" placeholder="Full name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #eee" />
+        <input id="cust-phone" placeholder="Phone number" style="flex:1;padding:10px;border-radius:8px;border:1px solid #eee" />
+        <input id="cust-address" placeholder="Delivery address" style="flex:1 1 100%;padding:10px;border-radius:8px;border:1px solid #eee" />
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+        <button class="btn btn-primary" onclick="placeOrder()">Place Order (Simulated)</button>
+        <button class="btn" onclick="closeCheckout()">Cancel</button>
+      </div>
+      <div style="margin-top:12px;font-size:13px;color:#6b6b6b">Note: Payment integration can be added (Paystack/Flutterwave). This demo simulates full order lifecycle including tracking.</div>
+    </section>
+
+    <section id="how" style="margin-top:22px">
+      <h3>How it works</h3>
+      <ol class="small">
+        <li>Select items and add to cart.</li>
+        <li>Proceed to checkout and enter delivery details.</li>
+        <li>Place order — order ID is created and saved locally.</li>
+        <li>Track order status: Pending → Preparing → Out for Delivery → Delivered.</li>
+      </ol>
+    </section>
+
+    <section id="ordersList" style="margin-top:22px;display:none">
+      <h3>My Orders</h3>
+      <div id="orders-container"></div>
+    </section>
+
+    <section id="contact" style="margin-top:22px">
+      <h3>Contact</h3>
+      <p>Phone / WhatsApp: <strong>0509929436</strong></p>
+      <p>Snapchat: <strong>@eat_withetor</strong></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>© Eat With Etor — Made with care • GH₵ currency</div>
+  </footer>
+
+  <script>
+    // -- Data (extracted from flyer) --
+    const MENU = [
+      { id: 'p1', name: 'Package 1 – Savory Sunrise', price: 85, desc: 'Waffles, pancakes, sausages and eggs' },
+      { id: 'p2', name: 'Package 2 – Savory Toast Up', price: 75, desc: 'French toast, pancakes, sausages and chicken' },
+      { id: 'p3', name: 'Package 3 – Classic Stack', price: 65, desc: 'French toast, sausages and eggs' },
+      { id: 'm1', name: 'Chicken Loaded', price: 85, desc: '' },
+      { id: 'm2', name: 'Beef Loaded', price: 95, desc: '' },
+      { id: 'm3', name: 'ChickBeef Loaded (Mix)', price: 120, desc: '' },
+      { id: 's1', name: 'Chicken', price: 40, desc: '' },
+      { id: 's2', name: 'Pancakes', price: 35, desc: '' },
+      { id: 's3', name: 'Spring Rolls', price: 25, desc: '' },
+      { id: 's4', name: 'Samosa', price: 25, desc: '' },
+      { id: 's5', name: 'Sausages', price: 25, desc: '' },
+      { id: 's6', name: 'Waffles', price: 20, desc: '' },
+      { id: 's7', name: 'Baked Chips', price: 15, desc: '' },
+      { id: 'b1', name: 'Milkshake', price: 50, desc: '' },
+      { id: 'b2', name: 'Coffee (Hot/Cold)', price: 25, desc: '' },
+      { id: 'b3', name: 'Fruit Juice', price: 25, desc: '' },
+      { id: 'b4', name: 'Sobolo', price: 25, desc: '' },
+      { id: 'b5', name: 'Tea Bag', price: 15, desc: '' },
+      { id: 'a1', name: 'Abele Walls (Big)', price: 15, desc: '' },
+      { id: 'a2', name: 'Abele Walls (Small)', price: 8, desc: '' }
+    ];
+
+    // Using same flyer image as thumbnails (will appear cropped)
+    const THUMB = '/mnt/data/f1eecb60-0de5-4dd5-92ba-ecfdfec3708f.jpg';
+
+    // -- Cart (persisted to localStorage) --
+    let cart = JSON.parse(localStorage.getItem('ew_cart') || '[]');
+    let orders = JSON.parse(localStorage.getItem('ew_orders') || '[]');
+
+    // utilities
+    const el = id => document.getElementById(id);
+
+    function formatCurrency(v){ return v.toFixed(2); }
+
+    // Load menu UI
+    function renderMenu(){
+      const list = el('menu-list');
+      list.innerHTML = '';
+      MENU.forEach(item =>{
+        const div = document.createElement('div'); div.className='card fade-in';
+        div.innerHTML = `
+          <div class="thumb"><img src="${THUMB}" alt="${item.name}"/></div>
+          <div class="meta">
+            <h4>${item.name}</h4>
+            <p>${item.desc}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="price">GH₵ ${formatCurrency(item.price)}</div>
+              <div><button class="add" onclick="addToCart('${item.id}')">+ Add</button></div>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function saveCart(){ localStorage.setItem('ew_cart', JSON.stringify(cart)); updateCartUI(); }
+
+    function updateCartUI(){
+      el('cart-badge').innerText = cart.reduce((s,i)=>s+i.qty,0) || 0;
+      const items = el('cart-items'); items.innerHTML = '';
+      let total = 0;
+      cart.forEach((c,idx)=>{
+        total += c.qty * c.price;
+        const row = document.createElement('div'); row.className='cart-row';
+        row.innerHTML = `
+          <div style="width:46px;height:46px;border-radius:8px;overflow:hidden"><img src="${THUMB}" style="width:100%;height:100%;object-fit:cover"/></div>
+          <div class="rname"><strong>${c.name}</strong><div class="small">GH₵ ${formatCurrency(c.price)}</div></div>
+          <div class="qty"><button onclick="changeQty(${idx}, -1)">-</button><div>${c.qty}</div><button onclick="changeQty(${idx}, 1)">+</button></div>
+          <div style="width:36px;text-align:right"><button onclick="removeItem(${idx})">×</button></div>
+        `;
+        items.appendChild(row);
+      });
+      el('total').innerText = formatCurrency(total);
+    }
+
+    function addToCart(id){
+      const item = MENU.find(m=>m.id===id);
+      if(!item) return;
+      const existing = cart.find(c=>c.id===id);
+      if(existing) existing.qty += 1; else cart.push({ id:item.id, name:item.name, price:item.price, qty:1 });
+      saveCart();
+      // small animation feedback
+      const b = document.createElement('div'); b.innerText = 'Added!'; b.style.position='fixed'; b.style.right='24px'; b.style.bottom='24px'; b.style.background='var(--accent)'; b.style.color='#fff'; b.style.padding='8px 12px'; b.style.borderRadius='10px'; b.style.boxShadow='var(--shadow)'; document.body.appendChild(b);
+      setTimeout(()=>b.remove(),900);
+    }
+
+    function changeQty(i, delta){
+      cart[i].qty += delta; if(cart[i].qty<=0) cart.splice(i,1); saveCart();
+    }
+    function removeItem(i){ cart.splice(i,1); saveCart(); }
+    function clearCart(){ cart=[]; saveCart(); }
+
+    // Checkout modal
+    function openCheckout(){ if(cart.length===0){alert('Your cart is empty'); return;} document.getElementById('checkoutModal').style.display='block'; window.scrollTo({top:0,behavior:'smooth'}); }
+    function closeCheckout(){ document.getElementById('checkoutModal').style.display='none'; }
+
+    // Orders and tracking
+    function placeOrder(){
+      const name = el('cust-name').value.trim(); const phone = el('cust-phone').value.trim(); const address = el('cust-address').value.trim();
+      if(!name || !phone || !address){ alert('Please fill in name, phone and address'); return; }
+      const id = 'ET' + Date.now().toString().slice(-6);
+      const total = parseFloat(el('total').innerText) || 0;
+      const order = { id, name, phone, address, items:cart, total, created: new Date().toISOString(), status:'Pending', history:[{t:new Date().toISOString(), status:'Pending'}] };
+      orders.push(order); localStorage.setItem('ew_orders', JSON.stringify(orders));
+      // clear cart
+      cart = []; saveCart(); closeCheckout();
+      alert('Order Placed! Your order ID: ' + id);
+      showOrders();
+    }
+
+    function showOrders(){
+      el('ordersList').style.display='block'; const container = el('orders-container'); container.innerHTML='';
+      if(orders.length===0){ container.innerHTML='<div class="small">No orders yet.</div>'; return; }
+      orders.slice().reverse().forEach(o=>{
+        const box = document.createElement('div'); box.style.border='1px solid rgba(0,0,0,0.06)'; box.style.padding='12px'; box.style.borderRadius='10px'; box.style.marginBottom='10px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center"><div><strong>Order ${o.id}</strong><div class="small">${new Date(o.created).toLocaleString()}</div></div><div><strong>GH₵ ${formatCurrency(o.total)}</strong></div></div>
+          <div style="margin-top:8px">
+            ${o.items.map(it=>`<div style=\"display:flex;justify-content:space-between;\">${it.name} x ${it.qty} <strong>GH₵ ${formatCurrency(it.price*it.qty)}</strong></div>`).join('')}
+          </div>
+          <div class="tracker">
+            <div class="dot ${o.status==='Pending' || o.status==='Preparing' || o.status==='Out for Delivery' || o.status==='Delivered'? 'active':''}"></div>
+            <div class="dot ${o.status==='Preparing' || o.status==='Out for Delivery' || o.status==='Delivered'? 'active':''}"></div>
+            <div class="dot ${o.status==='Out for Delivery' || o.status==='Delivered'? 'active':''}"></div>
+            <div class="dot ${o.status==='Delivered'? 'active':''}"></div>
+            <div style="margin-left:auto"><em class="small">Status: ${o.status}</em></div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button onclick="advanceStatus('${o.id}')" class="btn">Advance Status</button>
+            <button onclick="cancelOrder('${o.id}')" class="btn">Cancel</button>
+          </div>
+        `;
+        container.appendChild(box);
+      });
+      window.scrollTo({top:document.getElementById('ordersList').offsetTop-20,behavior:'smooth'});
+    }
+
+    function advanceStatus(id){
+      const idx = orders.findIndex(o=>o.id===id); if(idx===-1) return; const states=['Pending','Preparing','Out for Delivery','Delivered'];
+      const cur = orders[idx].status; const n = states.indexOf(cur)+1; if(n>=states.length) { alert('Order already delivered'); return; }
+      orders[idx].status = states[n]; orders[idx].history.push({t:new Date().toISOString(),status:states[n]}); localStorage.setItem('ew_orders', JSON.stringify(orders)); showOrders();
+    }
+    function cancelOrder(id){ if(!confirm('Cancel this order?')) return; orders = orders.filter(o=>o.id!==id); localStorage.setItem('ew_orders', JSON.stringify(orders)); showOrders(); }
+
+    // helpers
+    function scrollToSection(id){ const eln = document.getElementById(id); if(!eln) return; window.scrollTo({top:eln.offsetTop-20,behavior:'smooth'}); }
+
+    // initial render
+    renderMenu(); updateCartUI();
+
+    // expose for debugging/demo
+    window.addToCart = addToCart; window.changeQty=changeQty; window.removeItem=removeItem; window.clearCart=clearCart; window.showOrders=showOrders; window.advanceStatus=advanceStatus; window.cancelOrder=cancelOrder; window.openCheckout=openCheckout; window.closeCheckout=closeCheckout; window.placeOrder=placeOrder;
+  </script>
+</body>
+</html>
